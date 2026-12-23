@@ -1,0 +1,16 @@
+<?xml version="1.0" standalone="yes"?>
+<rss xmlns:sparkle="http://www.andymatuschak.org/xml-namespaces/sparkle" version="2.0">
+    <channel>
+        <title>Modu</title>
+        <item>
+            <title>0.1.1</title>
+            <pubDate>Wed, 23 Dec 2026 15:08:03 +0100</pubDate>
+            <sparkle:version>0.1.1</sparkle:version>
+            <sparkle:shortVersionString>0.1.1</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[<p>Modu can now update itself.</p>
+]]></description>
+            <enclosure url="https://github.com/alifazl3/modu/releases/download/v0.1.1/Modu.dmg" length="5385632" type="application/octet-stream" sparkle:edSignature="HewnPaNhgY0qu5ZE1lxniuh7p93/Y4yolF53Hx199j4LjQHx3qBARKpE9EeDYLbofnowXcByCDlUjyWt8eWtDw=="/>
+        </item>
+    </channel>
+</rss>
