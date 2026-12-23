@@ -1,0 +1,347 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modu — every Mac fix, one menu bar app</title>
+<meta name="description" content="Modu is a native macOS menu bar app that bundles window snapping, tiling, saved layouts, menu bar cleanup, hotkeys, a window switcher and clipboard history. A module that is off runs nothing at all.">
+<link rel="icon" href="icon.png">
+<style>
+:root{--bg:#141518;--window:#1e1f23;--card:#2b2c31;--well:#1a1b1e;--line:rgba(255,255,255,.07);--t1:#f2f2f4;--t2:#a1a1a8;--accent:#0a84ff;--link:#409cff}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--t1);font:16px/1.5 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter",system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+a{color:var(--link);text-decoration:none}a:hover{color:#8cc4ff}
+a:focus-visible,button:focus-visible{outline:2px solid var(--accent);outline-offset:3px;border-radius:8px}
+.wrap{max-width:1080px;margin:0 auto;padding:0 24px}
+
+/* nav */
+nav{position:sticky;top:0;z-index:10;background:rgba(20,21,24,.75);backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:24px;height:52px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--t1);font-weight:600}
+.brand img{width:26px;height:26px}
+nav .links{margin-left:auto;display:flex;gap:22px;font-size:14px}
+nav .links a:not(.btn){color:var(--t2)}nav .links a:not(.btn):hover{color:var(--t1)}
+.btn{display:inline-flex;align-items:center;gap:8px;height:40px;padding:0 18px;border-radius:10px;background:var(--accent);color:#fff;font-weight:600;font-size:15px}
+.btn:hover{background:#2b95ff;color:#fff}
+.btn.sm{height:30px;padding:0 12px;font-size:13px;border-radius:8px}
+.btn.ghost{background:rgba(255,255,255,.08);color:var(--t1)}.btn.ghost:hover{background:rgba(255,255,255,.14)}
+
+/* hero */
+.hero{text-align:center;padding:96px 0 64px;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:-200px 0 auto;height:600px;background:radial-gradient(closest-side,rgba(10,132,255,.22),transparent 70%);pointer-events:none}
+.hero .icon{width:136px;height:136px;filter:drop-shadow(0 18px 40px rgba(0,0,0,.5));position:relative;animation:bob 6s ease-in-out infinite}
+/* Logo: tiles pop in, then modules switch off and on in turn. Off = dim + slightly smaller, like the 4th tile of the app icon. */
+.icon .t{transform-box:fill-box;transform-origin:center}
+.icon g.t{animation:pop .6s cubic-bezier(.3,1.6,.5,1) backwards}
+.icon g.t:nth-of-type(2){animation-delay:.08s}.icon g.t:nth-of-type(3){animation-delay:.16s}.icon g.t:nth-of-type(4){animation-delay:.24s}
+.icon .k2{animation:k2 8s ease-in-out 1s infinite}
+.icon .k3{animation:k3 8s ease-in-out 1s infinite}
+.icon .k4{opacity:.55;transform:scale(.92);animation:k4 8s ease-in-out 1s infinite}
+@keyframes pop{from{opacity:0;transform:scale(.3)}}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@keyframes k4{0%,8%,46%,100%{opacity:.55;transform:scale(.92)}14%,40%{opacity:1;transform:none}}
+@keyframes k2{0%,40%,66%,100%{opacity:1;transform:none}46%,60%{opacity:.55;transform:scale(.92)}}
+@keyframes k3{0%,62%,88%,100%{opacity:1;transform:none}68%,82%{opacity:.55;transform:scale(.92)}}
+h1{font-size:clamp(40px,7vw,72px);line-height:1.04;letter-spacing:-.03em;margin:28px 0 18px;font-weight:700;position:relative}
+h1 span{background:linear-gradient(90deg,#0a84ff,#5e5ce6 30%,#bf5af2 55%,#ff375f 80%,#ff9f0a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:clamp(18px,2.2vw,21px);color:var(--t2);max-width:640px;margin:0 auto 32px;position:relative}
+.cta{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;position:relative}
+.meta{margin-top:16px;font-size:13px;color:var(--t2);position:relative}
+.dots{display:flex;gap:10px;justify-content:center;margin-top:56px;position:relative}
+.dots span{width:44px;height:44px;border-radius:11px;display:flex;align-items:center;justify-content:center;box-shadow:0 8px 20px rgba(0,0,0,.35)}
+
+/* sections */
+section.block{padding:72px 0}
+h2{font-size:clamp(30px,4vw,44px);letter-spacing:-.02em;line-height:1.1;margin:0 0 12px;text-align:center}
+.sub{color:var(--t2);text-align:center;max-width:620px;margin:0 auto 48px;font-size:18px}
+
+/* module grid */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:20px}
+.mod{background:var(--card);border:1px solid rgba(255,255,255,.05);border-radius:18px;padding:20px;display:flex;flex-direction:column;gap:16px}
+.mod header{display:flex;align-items:center;gap:10px}
+.mod header b{font-size:17px}
+.mod header small{margin-left:auto;color:var(--t2);font-size:12px}
+.ico{width:30px;height:30px;flex-shrink:0;border-radius:8px;display:flex;align-items:center;justify-content:center}
+.ico svg,.dots svg{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.mod p{margin:0;color:#c7c7cc;font-size:14px;line-height:1.5}
+/* 7 modules: the last one gets the full row instead of sitting alone */
+.mod:last-child{grid-column:1/-1}
+.mod:last-child .stage{max-width:520px;margin:0 auto}
+.mod:last-child p{max-width:520px;margin:0 auto;text-align:center}
+.stage{position:relative;width:100%;aspect-ratio:360/150;border-radius:12px;background:var(--well);border:1px solid rgba(255,255,255,.06);overflow:hidden}
+.stage>.in{position:absolute;left:50%;top:50%;width:360px;height:150px;transform-origin:center;transform:translate(-50%,-50%) scale(var(--s,1))}
+.scr{position:absolute;border:2px solid #4a4b50;border-radius:7px;background:#222327}
+.w{position:absolute;border-radius:5px;background:#34353b;border:1px solid rgba(255,255,255,.1);overflow:hidden}
+.w i{display:block;height:7px}
+kbd{min-width:22px;height:20px;padding:0 6px;display:inline-flex;align-items:center;justify-content:center;border-radius:5px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.12);font:11px -apple-system,system-ui,sans-serif;color:#e5e5ea}
+.bar{height:5px;border-radius:3px;background:rgba(255,255,255,.45)}
+.sq{width:10px;height:10px;border-radius:3px}
+
+/* principles */
+.prin{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px}
+.prin div{padding:24px;border-radius:18px;background:linear-gradient(180deg,#232429,#1d1e22);border:1px solid rgba(255,255,255,.05)}
+.prin b{display:block;font-size:18px;margin-bottom:6px}
+.prin p{margin:0;color:var(--t2);font-size:15px}
+.prin .n{font-size:13px;color:var(--accent);font-weight:600;margin-bottom:12px;display:block}
+
+/* replaces */
+.replaces{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;max-width:760px;margin:0 auto}
+.replaces span{padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.08);color:var(--t2);font-size:14px}
+.replaces span s{color:#6c6c73}
+
+/* download */
+.dl{text-align:center;background:radial-gradient(ellipse at top,rgba(10,132,255,.18),transparent 60%),var(--window);border:1px solid var(--line);border-radius:28px;padding:64px 24px}
+.dl img{width:96px;height:96px}
+.note{max-width:520px;margin:20px auto 0;font-size:13px;color:var(--t2)}
+.note code{background:rgba(255,255,255,.08);padding:1px 6px;border-radius:5px;font-size:12px}
+
+footer{border-top:1px solid var(--line);margin-top:72px;padding:32px 0 48px;color:var(--t2);font-size:13px}
+footer .wrap{display:flex;gap:16px;flex-wrap:wrap;justify-content:space-between}
+
+@media (max-width:640px){nav .links a:not(.btn){display:none}.hero{padding-top:64px}}
+
+/* hero animations, same timing as design/prototype/Main.dc.html */
+@keyframes dim{0%,30%,100%{opacity:1}42%,80%{opacity:.2}}
+@keyframes scA{0%,12%,100%{transform:translate(40px,24px) rotate(-6deg) scale(.7)}40%,86%{transform:none}}
+@keyframes scB{0%,12%,100%{transform:translate(-70px,30px) rotate(5deg) scale(.6)}40%,86%{transform:none}}
+@keyframes scC{0%,12%,100%{transform:translate(-50px,-34px) rotate(-4deg) scale(.7)}40%,86%{transform:none}}
+@keyframes snap{0%,15%,55%,100%{transform:none}25%,45%{transform:translateX(66px)}}
+@keyframes f1{0%,62%,100%{box-shadow:0 0 0 2px #0a84ff}70%,92%{box-shadow:0 0 0 2px transparent}}
+@keyframes f2{0%,62%,100%{box-shadow:0 0 0 2px transparent}70%,92%{box-shadow:0 0 0 2px #0a84ff}}
+@keyframes t1{0%,18%,100%{width:208px}30%,92%{width:104px}}
+@keyframes t2{0%,20%,100%{opacity:0;height:114px}30%,46%{opacity:1;height:114px}56%,92%{opacity:1;height:55px}}
+@keyframes t3{0%,52%,100%{opacity:0;transform:scale(.85)}62%,92%{opacity:1;transform:none}}
+@keyframes drop{0%,20%,94%,100%{opacity:0;transform:translateY(-8px)}32%,82%{opacity:1;transform:none}}
+@keyframes press{0%,12%,22%,58%,68%,100%{transform:none;background:#3a3b41}15%,19%,61%,65%{transform:translateY(2px) scale(.95);background:#0a84ff}}
+@keyframes outL{0%,20%,70%,100%{transform:none}30%,60%{transform:translateX(-120px)}}
+@keyframes outR{0%,20%,70%,100%{transform:none}30%,60%{transform:translateX(120px)}}
+@keyframes hop{0%,18%,100%{transform:none}25%,43%{transform:translateX(66px)}50%,68%{transform:translateX(132px)}75%,93%{transform:translateX(198px)}}
+@keyframes push{0%,15%{opacity:0;transform:translateY(-14px)}30%,100%{opacity:1;transform:none}}
+@keyframes fmtA{0%,35%,100%{opacity:1}50%,88%{opacity:0}}
+@keyframes fmtB{0%,35%,100%{opacity:0}50%,88%{opacity:1}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<nav aria-label="Main">
+  <div class="wrap">
+    <a class="brand" href="#top"><img src="icon.png" alt="">Modu</a>
+    <div class="links">
+      <a href="#modules">Modules</a>
+      <a href="#why">Why Modu</a>
+      <a class="btn sm" href="#download">Download</a>
+    </div>
+  </div>
+</nav>
+
+<main id="top">
+<header class="hero">
+  <div class="wrap">
+    <svg class="icon" viewBox="0 0 512 512" role="img" aria-label="Modu app icon">
+      <defs><linearGradient id="lg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#0a84ff"/><stop offset="1" stop-color="#5e5ce6"/></linearGradient></defs>
+      <rect x="52" y="52" width="408" height="408" rx="92" fill="url(#lg)"/>
+      <g class="t"><rect class="t k1" x="84" y="84" width="156" height="156" rx="36" fill="#f3f6fd"/></g>
+      <g class="t"><rect class="t k2" x="272" y="84" width="156" height="156" rx="36" fill="#f3f6fd"/></g>
+      <g class="t"><rect class="t k3" x="84" y="272" width="156" height="156" rx="36" fill="#f3f6fd"/></g>
+      <g class="t"><rect class="t k4" x="272" y="272" width="156" height="156" rx="36" fill="#f3f6fd"/></g>
+    </svg>
+    <h1>Every Mac fix.<br><span>One menu bar app.</span></h1>
+    <p class="lead">Window snapping, tiling, saved layouts, a tidy menu bar, hotkeys, a real window switcher and clipboard history. Turn on only what you need. A module that is off runs nothing at all.</p>
+    <div class="cta">
+      <a class="btn" href="#download"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>Download for Mac</a>
+      <a class="btn ghost" href="#modules">See the modules</a>
+    </div>
+    <p class="meta">Free · macOS 14 Sonoma or later · Apple silicon &amp; Intel</p>
+    <div class="dots" aria-hidden="true">
+      <span style="background:#0a84ff;animation:dim 5s ease-in-out infinite"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 6h12v10H4zM8 10h12v10H8z"/></svg></span>
+      <span style="background:#5e5ce6"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM12 5v14"/></svg></span>
+      <span style="background:#30b0c7"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg></span>
+      <span style="background:#ff9f0a;animation:dim 5s ease-in-out 2s infinite"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 9h18"/></svg></span>
+      <span style="background:#ff375f"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M3 7h18v10H3zM7 11h.01M11 11h.01M15 11h.01M8 14h8"/></svg></span>
+      <span style="background:#bf5af2"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M4 8h12v12H4zM8 4h12v12"/></svg></span>
+      <span style="background:#30d158"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M8 4h8v3H8zM6 5H5v15h14V5h-1"/></svg></span>
+      <span style="background:#00c7be"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></svg></span>
+      <span style="background:#ac8e68"><svg width="22" height="22" viewBox="0 0 24 24"><path d="M12 4l8 8h-4v4H8v-4H4zM8 20h8"/></svg></span>
+    </div>
+  </div>
+</header>
+
+<section class="block" id="modules">
+  <div class="wrap">
+    <h2>Nine tools. One switch each.</h2>
+    <p class="sub">Each module replaces a utility you would otherwise install, configure and keep running on its own.</p>
+    <div class="grid">
+
+      <article class="mod">
+        <header><span class="ico" style="background:#0a84ff"><svg width="17" height="17" viewBox="0 0 24 24"><path d="M4 6h12v10H4zM8 10h12v10H8z"/></svg></span><b>Saved Layouts</b></header>
+        <div class="stage" aria-hidden="true"><div class="in">
+          <div class="scr" style="left:70px;top:12px;width:220px;height:126px">
+            <div class="w" style="left:4px;top:4px;width:104px;height:114px;animation:scA 6s ease-in-out infinite"><i style="background:#0a84ff"></i></div>
+            <div class="w" style="left:112px;top:4px;width:100px;height:55px;animation:scB 6s ease-in-out infinite"><i style="background:#bf5af2"></i></div>
+            <div class="w" style="left:112px;top:63px;width:100px;height:55px;animation:scC 6s ease-in-out infinite"><i style="background:#30d158"></i></div>
+          </div>
+        </div></div>
+        <p>Arrange your windows once and save the layout. One click puts every window back in place, across every display, and opens the apps that aren't running.</p>
+      </article>
+
+      <article class="mod">
+        <header><span class="ico" style="background:#5e5ce6"><svg width="17" height="17" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM12 5v14"/></svg></span><b>Window Shortcuts</b><small>like Magnet, Rectangle</small></header>
+        <div class="stage" aria-hidden="true"><div class="in">
+          <div class="scr" style="left:110px;top:10px;width:140px;height:78px;border-radius:6px">
+            <div class="w" style="left:3px;top:3px;width:64px;height:68px;border-radius:4px;animation:snap 6s ease-in-out infinite,f1 6s ease-in-out infinite"><i style="height:6px;background:#0a84ff"></i></div>
+          </div>
+          <div class="scr" style="left:125px;top:96px;width:110px;height:46px;border-radius:6px">
+            <div class="w" style="left:3px;top:3px;width:100px;height:36px;border-radius:4px;animation:f2 6s ease-in-out infinite"><i style="height:6px;background:#30d158"></i></div>
+          </div>
+        </div></div>
+        <p>Snap windows to halves, thirds, quarters and more with a shortcut or a drag. Jump focus between displays without touching the mouse.</p>
+      </article>
+
+      <article class="mod">
+        <header><span class="ico" style="background:#30b0c7"><svg width="17" height="17" viewBox="0 0 24 24"><path d="M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z"/></svg></span><b>Auto Tiling</b><small>like AeroSpace</small></header>
+        <div class="stage" aria-hidden="true"><div class="in">
+          <div class="scr" style="left:70px;top:12px;width:220px;height:126px">
+            <div class="w" style="left:4px;top:4px;width:104px;height:114px;animation:t1 7s ease-in-out infinite"><i style="background:#0a84ff"></i></div>
+            <div class="w" style="left:112px;top:4px;width:100px;height:55px;animation:t2 7s ease-in-out infinite"><i style="background:#bf5af2"></i></div>
+            <div class="w" style="left:112px;top:63px;width:100px;height:55px;animation:t3 7s ease-in-out infinite"><i style="background:#30d158"></i></div>
+          </div>
+        </div></div>
+        <p>Windows tile themselves, while Spaces and Mission Control keep working. Every tiling setting is a visual control, not a config file.</p>
+      </article>
+
+      <article class="mod">
+        <header><span class="ico" style="background:#ff9f0a"><svg width="17" height="17" viewBox="0 0 24 24"><path d="M3 5h18v14H3zM3 9h18"/></svg></span><b>Menu Bar Icons</b><small>like Bartender, Ice</small></header>
+        <div class="stage" aria-hidden="true"><div class="in">
+          <div style="position:absolute;left:0;top:0;right:0;height:22px;padding:0 12px;display:flex;align-items:center;gap:10px;background:#2c2d33;border-bottom:1px solid rgba(255,255,255,.08)">
+            <span style="width:9px;height:9px;border-radius:5px;background:#e5e5ea"></span><span class="bar" style="width:26px"></span><span class="bar" style="width:20px"></span><span class="bar" style="width:24px"></span>
+            <span style="flex:1"></span><span class="sq" style="background:#c7c7cc"></span><span class="sq" style="background:#c7c7cc"></span><span class="sq" style="background:#c7c7cc"></span><span class="bar" style="width:22px"></span>
+          </div>
+          <div style="position:absolute;right:10px;top:30px;height:28px;padding:0 12px;display:flex;align-items:center;gap:10px;border-radius:8px;background:#2c2d33;border:1px solid rgba(255,255,255,.1);animation:drop 6s ease-in-out infinite">
+            <span class="sq" style="background:#ff9f0a"></span><span class="sq" style="background:#30d158"></span><span class="sq" style="background:#64d2ff"></span><span class="sq" style="background:#bf5af2"></span><span class="sq" style="background:#ff375f"></span>
+          </div>
+          <div style="position:absolute;left:90px;top:96px;width:180px;height:30px;padding:0 10px;display:flex;align-items:center;gap:8px;border-radius:8px;background:#2c2d33;border:1px solid rgba(255,255,255,.1);font-size:11px;color:#a1a1a8"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#a1a1a8" stroke-width="2.5" stroke-linecap="round"><path d="M10.5 4a6.5 6.5 0 1 0 0 13a6.5 6.5 0 1 0 0-13M15.5 15.5L20 20"/></svg>Search menu bar</div>
+        </div></div>
+        <p>Hide, group and search your menu bar icons. Icons that don't fit move to a second bar under the menu bar, so nothing hides behind the notch.</p>
+      </article>
+
+      <article class="mod">
+        <header><span class="ico" style="background:#ff375f"><svg width="17" height="17" viewBox="0 0 24 24"><path d="M3 7h18v10H3zM7 11h.01M11 11h.01M15 11h.01M8 14h8"/></svg></span><b>App Shortcuts</b></header>
+        <div class="stage" aria-hidden="true"><div class="in">
+          <div style="position:absolute;left:36px;top:50px;width:80px;height:48px;border-radius:10px;background:#3a3b41;border:1px solid rgba(255,255,255,.15);box-shadow:0 3px 0 #111214;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;color:#f2f2f4;animation:press 6s ease-in-out infinite"><span style="font-size:16px">⌥</span><span style="font-size:10px">right</span></div>
+          <div class="scr" style="left:150px;top:18px;width:180px;height:112px;background:#1f2a3a;overflow:hidden">
+            <div style="position:absolute;right:10px;bottom:10px;display:flex;gap:8px"><span style="width:16px;height:20px;border-radius:3px;background:rgba(255,255,255,.35)"></span><span style="width:16px;height:20px;border-radius:3px;background:rgba(255,255,255,.35)"></span></div>
+            <div class="w" style="left:6px;top:8px;width:90px;height:88px;animation:outL 6s ease-in-out infinite"><i style="background:#0a84ff"></i></div>
+            <div class="w" style="left:80px;top:16px;width:88px;height:84px;animation:outR 6s ease-in-out infinite"><i style="background:#bf5af2"></i></div>
+          </div>
+        </div></div>
+        <p>Give any app, folder, script or action its own shortcut. Even a single key, like Right Option, can show the desktop.</p>
+      </article>
+
+      <article class="mod">
+        <header><span class="ico" style="background:#bf5af2"><svg width="17" height="17" viewBox="0 0 24 24"><path d="M4 8h12v12H4zM8 4h12v12"/></svg></span><b>Window Switcher</b><small>like AltTab</small></header>
+        <div class="stage" aria-hidden="true"><div class="in">
+          <div style="position:absolute;left:40px;top:18px;width:280px;height:96px;border-radius:14px;background:#34353b;border:1px solid rgba(255,255,255,.1)">
+            <div style="position:absolute;left:9px;top:8px;width:64px;height:78px;border-radius:9px;background:rgba(10,132,255,.28);border:1px solid #0a84ff;animation:hop 6s ease-in-out infinite"></div>
+            <div style="position:absolute;left:13px;top:14px;display:flex;gap:10px;font-size:10px;color:#e5e5ea">
+              <div style="width:56px;display:flex;flex-direction:column;align-items:center;gap:6px"><span style="width:56px;height:40px;border-radius:5px;background:#232428;border:1px solid rgba(255,255,255,.1);border-top:5px solid #0a84ff"></span>Chrome</div>
+              <div style="width:56px;display:flex;flex-direction:column;align-items:center;gap:6px"><span style="width:56px;height:40px;border-radius:5px;background:#232428;border:1px solid rgba(255,255,255,.1);border-top:5px solid #bf5af2"></span>Slack</div>
+              <div style="width:56px;display:flex;flex-direction:column;align-items:center;gap:6px"><span style="width:56px;height:40px;border-radius:5px;background:#232428;border:1px solid rgba(255,255,255,.1);border-top:5px solid #30d158"></span>Terminal</div>
+              <div style="width:56px;display:flex;flex-direction:column;align-items:center;gap:6px"><span style="width:56px;height:40px;border-radius:5px;background:#232428;border:1px solid rgba(255,255,255,.1);border-top:5px solid #ff9f0a"></span>Notes</div>
+            </div>
+          </div>
+          <div style="position:absolute;left:0;right:0;top:122px;display:flex;justify-content:center;gap:4px"><kbd>⌥</kbd><kbd>⇥</kbd></div>
+        </div></div>
+        <p>Switch between every open window, not just apps, with a live preview of each one. Windows on other Spaces too.</p>
+      </article>
+
+      <article class="mod">
+        <header><span class="ico" style="background:#30d158"><svg width="17" height="17" viewBox="0 0 24 24"><path d="M8 4h8v3H8zM6 5H5v15h14V5h-1"/></svg></span><b>Clipboard History</b><small>like Maccy, Paste</small></header>
+        <div class="stage" aria-hidden="true"><div class="in">
+          <div style="position:absolute;left:28px;top:16px;width:176px;height:118px;padding:10px;display:flex;flex-direction:column;gap:6px;border-radius:10px;background:#2c2d33;border:1px solid rgba(255,255,255,.1);overflow:hidden">
+            <div style="height:18px;flex-shrink:0;padding:0 8px;display:flex;align-items:center;border-radius:5px;background:rgba(10,132,255,.3);animation:push 5s ease-out infinite"><span style="width:70%;height:4px;border-radius:2px;background:rgba(255,255,255,.75)"></span></div>
+            <div style="height:18px;flex-shrink:0;padding:0 8px;display:flex;align-items:center;border-radius:5px;background:rgba(255,255,255,.06)"><span style="width:55%;height:4px;border-radius:2px;background:rgba(255,255,255,.4)"></span></div>
+            <div style="height:18px;flex-shrink:0;padding:0 8px;display:flex;align-items:center;border-radius:5px;background:rgba(255,255,255,.06)"><span style="width:80%;height:4px;border-radius:2px;background:rgba(255,255,255,.4)"></span></div>
+            <div style="height:18px;flex-shrink:0;padding:0 8px;display:flex;align-items:center;border-radius:5px;background:rgba(255,255,255,.06)"><span style="width:45%;height:4px;border-radius:2px;background:rgba(255,255,255,.4)"></span></div>
+          </div>
+          <div style="position:absolute;left:222px;top:36px;width:112px;height:52px">
+            <span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-family:Georgia,serif;font-style:italic;font-weight:700;font-size:26px;color:#ff9f0a;text-decoration:underline;animation:fmtA 5s ease-in-out infinite">Hello</span>
+            <span style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:24px;color:#e5e5ea;opacity:0;animation:fmtB 5s ease-in-out infinite">Hello</span>
+          </div>
+          <div style="position:absolute;left:222px;top:94px;width:112px;text-align:center;font-size:11px;color:#a1a1a8">Pure Paste</div>
+        </div></div>
+        <p>Everything you copy is kept in a history you can search, as a list or as cards. Pure Paste strips formatting so text always pastes plain.</p>
+      </article>
+
+      <article class="mod">
+        <header><span class="ico" style="background:#00c7be"><svg width="17" height="17" viewBox="0 0 24 24"><path d="M12 3a9 9 0 1 0 0 18a9 9 0 1 0 0-18M3 12h18M12 3c5 5 5 13 0 18M12 3c-5 5-5 13 0 18"/></svg></span><b>Keyboard Languages</b></header>
+        <div class="stage" aria-hidden="true"><div class="in">
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;color:#a1a1a8"><kbd>⌃</kbd><kbd>1</kbd> English <span style="width:18px"></span><kbd>⌃</kbd><kbd>2</kbd> Deutsch</div>
+        </div></div>
+        <p>Give each keyboard language its own shortcut and go straight to it, instead of cycling through all of them.</p>
+      </article>
+
+      <article class="mod">
+        <header><span class="ico" style="background:#ac8e68"><svg width="17" height="17" viewBox="0 0 24 24"><path d="M12 4l8 8h-4v4H8v-4H4zM8 20h8"/></svg></span><b>Caps Lock Key</b></header>
+        <div class="stage" aria-hidden="true"><div class="in">
+          <div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;font-size:15px;color:#a1a1a8"><kbd>⇪</kbd> → <kbd>⌃</kbd><kbd>⌥</kbd><kbd>⇧</kbd><kbd>⌘</kbd></div>
+        </div></div>
+        <p>Turn Caps Lock into ⌃⌥⇧⌘ held together, so your shortcuts stay clear of the ones apps already use.</p>
+      </article>
+
+    </div>
+  </div>
+</section>
+
+<section class="block" id="why">
+  <div class="wrap">
+    <h2>Built like a Mac app should be.</h2>
+    <p class="sub">Native Swift, no Electron, no account, no background services you didn't ask for.</p>
+    <div class="prin">
+      <div><span class="n">01</span><b>Off means off</b><p>A module you turn off is never loaded: no event tap, no timer, no memory beyond its settings file.</p></div>
+      <div><span class="n">02</span><b>Near-zero idle CPU</b><p>No polling unless a feature truly needs it, and then only while that feature is on.</p></div>
+      <div><span class="n">03</span><b>Permissions on demand</b><p>Modu asks for nothing at launch. Each module asks for its own permission when you turn it on.</p></div>
+      <div><span class="n">04</span><b>Feels like System Settings</b><p>Every page opens with a short animation and one sentence that says what the module does.</p></div>
+    </div>
+  </div>
+</section>
+
+<section class="block">
+  <div class="wrap">
+    <h2>One app instead of a drawer full.</h2>
+    <p class="sub">Modu covers what you'd otherwise piece together from separate utilities.</p>
+    <div class="replaces">
+      <span>Magnet</span><span>Rectangle</span><span>AeroSpace</span><span>Bartender</span><span>Ice</span><span>HotKey</span><span>AltTab</span><span>Maccy</span><span>Paste</span><span>Pure Paste</span>
+    </div>
+  </div>
+</section>
+
+<section class="block" id="download">
+  <div class="wrap">
+    <div class="dl">
+      <img src="icon.png" alt="">
+      <h2 style="margin-top:20px">Get Modu</h2>
+      <p class="sub" style="margin-bottom:28px">Version 0.1.0. Free.</p>
+      <a class="btn" href="Modu.dmg" download><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v12M6 11l6 6 6-6M5 20h14"/></svg>Download Modu.dmg</a>
+      <p class="meta">Requires macOS 14 Sonoma or later</p>
+      <p class="note">Modu isn't notarized yet. macOS blocks it the first time you open it. Go to System Settings → Privacy &amp; Security, scroll down and click <code>Open Anyway</code>.</p>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Modu</span>
+    <span>Modu stands on ideas from Rectangle, AeroSpace, Ice, Maccy, AltTab and others. Thank you.</span>
+  </div>
+</footer>
+
+<script>
+// Stages are drawn at 360×150; scale them to the card width.
+const fit = () => document.querySelectorAll('.stage').forEach(s => s.firstElementChild.style.setProperty('--s', Math.min(s.clientWidth / 360, s.clientHeight / 150)));
+new ResizeObserver(fit).observe(document.body); fit();
+</script>
+</body>
+</html>
