@@ -3,6 +3,16 @@
     <channel>
         <title>Modu</title>
         <item>
+            <title>0.1.6</title>
+            <pubDate>Sat, 26 Dec 2026 19:24:40 +0100</pubDate>
+            <sparkle:version>0.1.6</sparkle:version>
+            <sparkle:shortVersionString>0.1.6</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[<p>Keep Awake module (sessions, triggers, closed-lid mode). Clipboard: preview shows content again, optional copy and paste sounds, ⌘, opens settings. Saved Layouts: easy rename. General: choose whether Modu shows in screen sharing.</p>
+]]></description>
+            <enclosure url="https://github.com/alifazl3/modu/releases/download/v0.1.6/Modu.dmg" length="5923779" type="application/octet-stream" sparkle:edSignature="c/wyQA39O2iT9w6c9xOIdCaROIBof7C/XNhN7GhOhPJ7L26d1C3YTCEkkXkfsAdo7y6HH7ryHBve+TCSQkNSAg=="/>
+        </item>
+        <item>
             <title>0.1.2</title>
             <pubDate>Wed, 23 Dec 2026 15:19:56 +0100</pubDate>
             <sparkle:version>0.1.2</sparkle:version>
