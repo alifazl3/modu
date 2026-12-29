@@ -3,6 +3,16 @@
     <channel>
         <title>Modu</title>
         <item>
+            <title>0.1.22</title>
+            <pubDate>Tue, 29 Dec 2026 01:49:45 +0100</pubDate>
+            <sparkle:version>0.1.22</sparkle:version>
+            <sparkle:shortVersionString>0.1.22</sparkle:shortVersionString>
+            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
+            <description><![CDATA[<p>New: Voice Typing. Press ⌃⇧Space, speak, and your words are typed where you are. It runs on your Mac, in Persian and 74 other languages, and is off until you turn it on.</p>
+]]></description>
+            <enclosure url="https://github.com/alifazl3/modu/releases/download/v0.1.22/Modu.dmg" length="6748976" type="application/octet-stream" sparkle:edSignature="9E4qTkEu6ADrF+UTPc2yUc2C6+yPjyWhacKzlHJRiQE2Ijwjo4FNQVySjR+fdQv9Qq7uzmh8GSq3ZkjHqRCRDQ=="/>
+        </item>
+        <item>
             <title>0.1.20</title>
             <pubDate>Mon, 28 Dec 2026 18:21:35 +0100</pubDate>
             <sparkle:version>0.1.20</sparkle:version>
@@ -21,16 +31,6 @@
             <description><![CDATA[<p>Keep Awake module (sessions, triggers, closed-lid mode). Clipboard: preview shows content again, optional copy and paste sounds, ⌘, opens settings. Saved Layouts: easy rename. General: choose whether Modu shows in screen sharing.</p>
 ]]></description>
             <enclosure url="https://github.com/alifazl3/modu/releases/download/v0.1.6/Modu.dmg" length="5923779" type="application/octet-stream" sparkle:edSignature="c/wyQA39O2iT9w6c9xOIdCaROIBof7C/XNhN7GhOhPJ7L26d1C3YTCEkkXkfsAdo7y6HH7ryHBve+TCSQkNSAg=="/>
-        </item>
-        <item>
-            <title>0.1.2</title>
-            <pubDate>Wed, 23 Dec 2026 15:19:56 +0100</pubDate>
-            <sparkle:version>0.1.2</sparkle:version>
-            <sparkle:shortVersionString>0.1.2</sparkle:shortVersionString>
-            <sparkle:minimumSystemVersion>14.0</sparkle:minimumSystemVersion>
-            <description><![CDATA[<p>Permissions now stay in place after an update. Give them once more after this one.</p>
-]]></description>
-            <enclosure url="https://github.com/alifazl3/modu/releases/download/v0.1.2/Modu.dmg" length="5417168" type="application/octet-stream" sparkle:edSignature="rMIDerj3N83XXmVkM+KZXsWNYViN53Limf5Z+zT1U7EVMndzt4V2J2HCurYTbzt86CRChEi1zVFEwcDglq5RCA=="/>
         </item>
     </channel>
 </rss>
